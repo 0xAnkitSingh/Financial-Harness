@@ -1,0 +1,61 @@
+[project]
+name = "financial-harness"
+version = "0.1.0"
+description = "Self-evolving, self-correcting, self-healing production financial agent harness"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14.0",
+    "sqlalchemy>=2.0.36",
+    "fh-core",
+    "fh-gateway",
+    "fh-harness",
+    "fh-evals",
+    "fh-api",
+]
+
+[tool.uv.workspace]
+members = [
+    "packages/*",
+    "apps/*",
+]
+
+[tool.uv.sources]
+fh-core = { workspace = true }
+fh-gateway = { workspace = true }
+fh-harness = { workspace = true }
+fh-evals = { workspace = true }
+fh-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "httpx>=0.28.0",
+    "ruff>=0.9.0",
+    "mypy>=1.14.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+mypy_path = [
+    "packages/fh-core/src",
+    "packages/fh-gateway/src",
+    "packages/fh-harness/src",
+    "packages/fh-evals/src",
+    "apps/api/src",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

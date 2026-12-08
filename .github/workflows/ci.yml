@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install workspace dependencies
+        run: uv sync --all-packages --dev
+      - name: Lint with ruff
+        run: uv run ruff check packages apps tests infra/migrations
+      - name: Type check with mypy
+        run: uv run mypy packages apps tests
+      - name: Run unit and adversarial harness tests
+        run: uv run pytest -v

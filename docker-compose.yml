@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: fh-postgres
+    environment:
+      POSTGRES_USER: fh_user
+      POSTGRES_PASSWORD: fh_password
+      POSTGRES_DB: financial_harness
+    ports:
+      - "5432:5432"
+    volumes:
+      - fh_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fh_user -d financial_harness"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  opa:
+    image: openpolicyagent/opa:latest-rootless
+    container_name: fh-opa
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "/policies"
+    ports:
+      - "8181:8181"
+    volumes:
+      - ./infra/opa/policies:/policies:ro
+
+  redis:
+    image: redis:7-alpine
+    container_name: fh-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    container_name: fh-api
+    profiles: ["app"]
+    environment:
+      DATABASE_URL: postgresql://fh_user:fh_password@postgres:5432/financial_harness
+      OPA_URL: http://opa:8181/v1/data/financial/guardrails/decision
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      opa:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
+volumes:
+  fh_pgdata:

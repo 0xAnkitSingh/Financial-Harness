@@ -1,0 +1,17 @@
+[project]
+name = "fh-gateway"
+version = "0.1.0"
+description = "MCP Control Gateway with policy enforcement, JIT capabilities, DLP masking, and audit logging"
+requires-python = ">=3.12"
+dependencies = [
+    "fh-core",
+    "httpx>=0.28.0",
+    "pydantic>=2.10.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fh_gateway"]
